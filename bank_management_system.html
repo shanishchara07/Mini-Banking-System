@@ -1,0 +1,608 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0f0e0c;
+    --paper: #f5f2ec;
+    --surface: #fffef9;
+    --accent: #1a3a1f;
+    --accent2: #c8a84b;
+    --muted: #6b6860;
+    --border: #d8d4c8;
+    --danger: #8b2020;
+    --success: #1a5c2a;
+    --radius: 4px;
+  }
+
+  body { font-family: 'Syne', sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; }
+
+  .app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+
+  .sidebar {
+    background: var(--accent);
+    padding: 28px 0;
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh;
+  }
+
+  .logo {
+    padding: 0 20px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    color: #fff;
+    margin-bottom: 16px;
+  }
+
+  .logo-mark { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; opacity: 0.5; font-family: 'DM Mono', monospace; }
+  .logo-name { font-size: 22px; font-weight: 700; margin-top: 2px; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 20px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.55);
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+    letter-spacing: 0.3px;
+  }
+
+  .nav-item:hover { color: rgba(255,255,255,0.9); background: rgba(255,255,255,0.06); }
+  .nav-item.active { color: #fff; background: rgba(255,255,255,0.1); border-left-color: var(--accent2); }
+
+  .nav-icon { width: 16px; height: 16px; opacity: 0.8; flex-shrink: 0; }
+
+  .main { background: var(--paper); overflow-y: auto; }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 10;
+  }
+
+  .page-title { font-size: 18px; font-weight: 700; }
+  .bank-total { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--muted); }
+  .bank-total span { color: var(--success); font-weight: 500; }
+
+  .content { padding: 28px 32px; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .stat-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .stat-value { font-size: 24px; font-weight: 700; }
+  .stat-value.money { font-family: 'DM Mono', monospace; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+
+  .card-title { font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; font-weight: 500; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-row.single { grid-template-columns: 1fr; }
+  .form-group { margin-bottom: 14px; }
+
+  .form-group label { display: block; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    background: var(--paper);
+    color: var(--ink);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+
+  .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+
+  .btn {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 22px;
+    border: 1.5px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn:hover { background: #0f2413; border-color: #0f2413; }
+  .btn.outline { background: transparent; color: var(--accent); }
+  .btn.outline:hover { background: var(--accent); color: #fff; }
+  .btn.danger { background: var(--danger); border-color: var(--danger); }
+  .btn.danger:hover { background: #6a1818; border-color: #6a1818; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    padding: 12px 20px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 999;
+    transform: translateY(60px);
+    opacity: 0;
+    transition: all 0.25s;
+    pointer-events: none;
+    max-width: 300px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { background: var(--success); color: #fff; }
+  .toast.error { background: var(--danger); color: #fff; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); font-weight: 500; }
+  td { padding: 12px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(0,0,0,0.02); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .badge.deposit { background: #e6f3e8; color: var(--success); }
+  .badge.withdraw { background: #f3e6e6; color: var(--danger); }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .empty-icon { font-size: 32px; margin-bottom: 12px; }
+
+  .acc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .acc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .acc-card:hover { border-color: var(--accent); box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .acc-no { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+  .acc-name { font-size: 16px; font-weight: 700; margin: 4px 0 8px; }
+  .acc-bal { font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 500; }
+
+  .low-bal { border-left: 3px solid var(--danger); }
+
+  .tx-filter { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+  .tx-filter input { flex: 1; min-width: 140px; }
+
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 100;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    width: 360px;
+    max-width: 90vw;
+  }
+  .modal h3 { font-size: 16px; margin-bottom: 18px; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+</style>
+
+<div class="app">
+  <nav class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">Est. 2025</div>
+      <div class="logo-name">VaultBank</div>
+    </div>
+    <div class="nav-item active" data-section="dashboard">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" data-section="accounts">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="5" r="3"/><path d="M2 13c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+      Accounts
+    </div>
+    <div class="nav-item" data-section="deposit">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 2v8M5 7l3 3 3-3M2 13h12"/></svg>
+      Deposit
+    </div>
+    <div class="nav-item" data-section="withdraw">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 12V4M5 7L8 4l3 3M2 13h12"/></svg>
+      Withdraw
+    </div>
+    <div class="nav-item" data-section="transactions">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="2" rx="1"/><rect x="1" y="7" width="10" height="2" rx="1"/><rect x="1" y="11" width="12" height="2" rx="1"/></svg>
+      Transactions
+    </div>
+    <div class="nav-item" data-section="new-account">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 2v12M2 8h12"/></svg>
+      New Account
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" id="page-title">Dashboard</div>
+      <div class="bank-total">Bank reserves: <span id="total-display">₹0.00</span></div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="section active" id="section-dashboard">
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-label">Total Accounts</div>
+            <div class="stat-value" id="stat-total-accounts">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Deposits</div>
+            <div class="stat-value money" id="stat-deposits">₹0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Withdrawals</div>
+            <div class="stat-value money" id="stat-withdrawals">₹0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Low Balance (&lt;500)</div>
+            <div class="stat-value" id="stat-low">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Recent Transactions</div>
+          <div id="dash-transactions"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Low Balance Accounts</div>
+          <div id="dash-low-bal"></div>
+        </div>
+      </div>
+
+      <!-- ACCOUNTS -->
+      <div class="section" id="section-accounts">
+        <div class="card">
+          <div class="card-title">Search Account</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Account Number</label>
+              <input type="number" id="search-acc-no" placeholder="Enter account number" />
+            </div>
+          </div>
+          <button class="btn outline" onclick="searchAccount()">View Account</button>
+        </div>
+        <div id="account-detail"></div>
+        <div class="card">
+          <div class="card-title">All Accounts</div>
+          <div id="all-accounts-list"></div>
+        </div>
+      </div>
+
+      <!-- DEPOSIT -->
+      <div class="section" id="section-deposit">
+        <div class="card">
+          <div class="card-title">Deposit Funds</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Account Number</label>
+              <input type="number" id="dep-acc-no" placeholder="Enter account number" />
+            </div>
+            <div class="form-group">
+              <label>Amount (₹)</label>
+              <input type="number" id="dep-amount" placeholder="0.00" min="1" />
+            </div>
+          </div>
+          <button class="btn" onclick="doDeposit()">Confirm Deposit</button>
+        </div>
+        <div id="dep-result"></div>
+      </div>
+
+      <!-- WITHDRAW -->
+      <div class="section" id="section-withdraw">
+        <div class="card">
+          <div class="card-title">Withdraw Funds</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Account Number</label>
+              <input type="number" id="with-acc-no" placeholder="Enter account number" />
+            </div>
+            <div class="form-group">
+              <label>Amount (₹)</label>
+              <input type="number" id="with-amount" placeholder="0.00" min="1" />
+            </div>
+          </div>
+          <button class="btn" onclick="doWithdraw()">Confirm Withdrawal</button>
+        </div>
+        <div id="with-result"></div>
+      </div>
+
+      <!-- TRANSACTIONS -->
+      <div class="section" id="section-transactions">
+        <div class="card">
+          <div class="card-title">Transaction History</div>
+          <div class="tx-filter">
+            <div class="form-group" style="margin:0;flex:1;min-width:140px;">
+              <input type="number" id="tx-filter-acc" placeholder="Filter by account number..." />
+            </div>
+            <button class="btn outline" onclick="renderTransactions()">Filter</button>
+            <button class="btn outline" onclick="document.getElementById('tx-filter-acc').value=''; renderTransactions()">All</button>
+          </div>
+          <div id="transactions-table"></div>
+        </div>
+      </div>
+
+      <!-- NEW ACCOUNT -->
+      <div class="section" id="section-new-account">
+        <div class="card">
+          <div class="card-title">Create New Account</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Account Number</label>
+              <input type="number" id="new-acc-no" placeholder="e.g. 1001" />
+            </div>
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="new-acc-name" placeholder="Account holder name" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Initial Deposit (₹)</label>
+              <input type="number" id="new-acc-bal" placeholder="0.00" min="0" value="0" />
+            </div>
+          </div>
+          <button class="btn" onclick="createAccount()">Create Account</button>
+        </div>
+
+        <div class="divider"></div>
+        <div class="card">
+          <div class="card-title" style="color:var(--danger);">Danger Zone</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Delete Account</label>
+              <input type="number" id="del-acc-no" placeholder="Enter account number to delete" />
+            </div>
+          </div>
+          <button class="btn danger" onclick="openDeleteModal()">Delete Account</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal">
+    <h3>Confirm Account Deletion</h3>
+    <p style="font-size:13px;color:var(--muted);line-height:1.6;">This will permanently delete the account and all associated transactions. This action cannot be undone.</p>
+    <div class="modal-footer">
+      <button class="btn outline" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn danger" onclick="confirmDelete()">Delete Permanently</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let accounts = JSON.parse(localStorage.getItem('vb_accounts') || '[]');
+  let transactions = JSON.parse(localStorage.getItem('vb_transactions') || '[]');
+
+  function save() {
+    localStorage.setItem('vb_accounts', JSON.stringify(accounts));
+    localStorage.setItem('vb_transactions', JSON.stringify(transactions));
+  }
+
+  function fmt(n) { return '₹' + Number(n).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+
+  function findAcc(no) { return accounts.find(a => a.no == no); }
+
+  function toast(msg, type='success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + type + ' show';
+    setTimeout(() => t.className = 'toast', 2800);
+  }
+
+  function navigate(sec) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('section-' + sec).classList.add('active');
+    document.querySelector('[data-section="' + sec + '"]').classList.add('active');
+    const titles = {dashboard:'Dashboard',accounts:'Accounts',deposit:'Deposit',withdraw:'Withdraw',transactions:'Transactions','new-account':'New Account'};
+    document.getElementById('page-title').textContent = titles[sec];
+    if (sec === 'dashboard') renderDashboard();
+    if (sec === 'accounts') renderAllAccounts();
+    if (sec === 'transactions') renderTransactions();
+  }
+
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.addEventListener('click', () => navigate(el.dataset.section));
+  });
+
+  function updateTotalDisplay() {
+    const total = accounts.reduce((s, a) => s + a.balance, 0);
+    document.getElementById('total-display').textContent = fmt(total);
+  }
+
+  function renderDashboard() {
+    updateTotalDisplay();
+    document.getElementById('stat-total-accounts').textContent = accounts.length;
+
+    const deps = transactions.filter(t => t.type === 'Deposit').reduce((s,t) => s+t.amount, 0);
+    const withs = transactions.filter(t => t.type === 'Withdraw').reduce((s,t) => s+t.amount, 0);
+    document.getElementById('stat-deposits').textContent = fmt(deps);
+    document.getElementById('stat-withdrawals').textContent = fmt(withs);
+    document.getElementById('stat-low').textContent = accounts.filter(a => a.balance < 500).length;
+
+    const recent = [...transactions].reverse().slice(0, 8);
+    const dtEl = document.getElementById('dash-transactions');
+    if (!recent.length) { dtEl.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div>No transactions yet.</div>'; }
+    else {
+      dtEl.innerHTML = '<table><thead><tr><th>Acc No</th><th>Name</th><th>Type</th><th>Amount</th><th>Date</th></tr></thead><tbody>' +
+        recent.map(t => {
+          const acc = findAcc(t.accNo);
+          return `<tr><td style="font-family:'DM Mono',monospace">${t.accNo}</td><td>${acc ? acc.name : '—'}</td><td><span class="badge ${t.type.toLowerCase()}">${t.type}</span></td><td style="font-family:'DM Mono',monospace">${fmt(t.amount)}</td><td style="color:var(--muted);font-size:12px">${t.dateTime}</td></tr>`;
+        }).join('') + '</tbody></table>';
+    }
+
+    const low = accounts.filter(a => a.balance < 500);
+    const dlEl = document.getElementById('dash-low-bal');
+    if (!low.length) { dlEl.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:8px 0;">No accounts with low balance.</div>'; }
+    else {
+      dlEl.innerHTML = '<table><thead><tr><th>Acc No</th><th>Name</th><th>Balance</th></tr></thead><tbody>' +
+        low.map(a => `<tr><td style="font-family:'DM Mono',monospace">${a.no}</td><td>${a.name}</td><td style="font-family:'DM Mono',monospace;color:var(--danger)">${fmt(a.balance)}</td></tr>`).join('') + '</tbody></table>';
+    }
+  }
+
+  function renderAllAccounts() {
+    updateTotalDisplay();
+    const el = document.getElementById('all-accounts-list');
+    if (!accounts.length) { el.innerHTML = '<div class="empty-state"><div class="empty-icon">🏦</div>No accounts yet. Create one first.</div>'; return; }
+    el.innerHTML = '<table><thead><tr><th>Acc No</th><th>Name</th><th>Balance</th><th>Status</th></tr></thead><tbody>' +
+      accounts.map(a => `<tr><td style="font-family:'DM Mono',monospace">${a.no}</td><td>${a.name}</td><td style="font-family:'DM Mono',monospace">${fmt(a.balance)}</td><td><span class="badge ${a.balance < 500 ? 'withdraw' : 'deposit'}">${a.balance < 500 ? 'Low' : 'Active'}</span></td></tr>`).join('') + '</tbody></table>';
+  }
+
+  function searchAccount() {
+    const no = document.getElementById('search-acc-no').value;
+    const el = document.getElementById('account-detail');
+    const acc = findAcc(no);
+    if (!acc) { el.innerHTML = '<div class="card" style="border-color:var(--danger);color:var(--danger);font-size:13px;">Account not found.</div>'; return; }
+
+    const accTxs = [...transactions].filter(t => t.accNo == no).reverse().slice(0, 5);
+    el.innerHTML = `<div class="card">
+      <div class="card-title">Account Details</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+        <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:4px;">Account No</div><div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:600">${acc.no}</div></div>
+        <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:4px;">Name</div><div style="font-size:18px;font-weight:600">${acc.name}</div></div>
+        <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:4px;">Balance</div><div style="font-family:'DM Mono',monospace;font-size:24px;font-weight:700;color:${acc.balance < 500 ? 'var(--danger)' : 'var(--success)'}">${fmt(acc.balance)}</div></div>
+      </div>
+      ${accTxs.length ? '<div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px;">Last 5 Transactions</div><table><thead><tr><th>Type</th><th>Amount</th><th>Date</th></tr></thead><tbody>' + accTxs.map(t => `<tr><td><span class="badge ${t.type.toLowerCase()}">${t.type}</span></td><td style="font-family:'DM Mono',monospace">${fmt(t.amount)}</td><td style="color:var(--muted);font-size:12px">${t.dateTime}</td></tr>`).join('') + '</tbody></table>' : '<div style="font-size:13px;color:var(--muted)">No transactions yet.</div>'}
+    </div>`;
+  }
+
+  function doDeposit() {
+    const no = document.getElementById('dep-acc-no').value;
+    const amount = parseFloat(document.getElementById('dep-amount').value);
+    const el = document.getElementById('dep-result');
+    const acc = findAcc(no);
+    if (!acc) { toast('Account not found!', 'error'); el.innerHTML = ''; return; }
+    if (!amount || amount <= 0) { toast('Enter a valid amount.', 'error'); return; }
+    acc.balance += amount;
+    const now = new Date().toLocaleString('en-IN');
+    transactions.push({ accNo: parseInt(no), type: 'Deposit', amount, dateTime: now });
+    save();
+    updateTotalDisplay();
+    toast('Deposit successful!');
+    el.innerHTML = `<div class="card" style="border-left:3px solid var(--success)"><div style="font-size:13px;color:var(--muted);margin-bottom:4px;">Deposit confirmed</div><div style="font-size:20px;font-family:'DM Mono',monospace;font-weight:600;color:var(--success)">+${fmt(amount)}</div><div style="font-size:13px;margin-top:6px;">New balance: <strong>${fmt(acc.balance)}</strong></div></div>`;
+    document.getElementById('dep-acc-no').value = '';
+    document.getElementById('dep-amount').value = '';
+  }
+
+  function doWithdraw() {
+    const no = document.getElementById('with-acc-no').value;
+    const amount = parseFloat(document.getElementById('with-amount').value);
+    const el = document.getElementById('with-result');
+    const acc = findAcc(no);
+    if (!acc) { toast('Account not found!', 'error'); el.innerHTML = ''; return; }
+    if (!amount || amount <= 0) { toast('Enter a valid amount.', 'error'); return; }
+    if (amount > acc.balance) { toast('Insufficient balance!', 'error'); el.innerHTML = `<div class="card" style="border-left:3px solid var(--danger)"><div style="color:var(--danger);font-size:13px;">Insufficient balance. Current balance: <strong>${fmt(acc.balance)}</strong></div></div>`; return; }
+    acc.balance -= amount;
+    const now = new Date().toLocaleString('en-IN');
+    transactions.push({ accNo: parseInt(no), type: 'Withdraw', amount, dateTime: now });
+    save();
+    updateTotalDisplay();
+    toast('Withdrawal successful!');
+    el.innerHTML = `<div class="card" style="border-left:3px solid var(--danger)"><div style="font-size:13px;color:var(--muted);margin-bottom:4px;">Withdrawal confirmed</div><div style="font-size:20px;font-family:'DM Mono',monospace;font-weight:600;color:var(--danger)">-${fmt(amount)}</div><div style="font-size:13px;margin-top:6px;">New balance: <strong>${fmt(acc.balance)}</strong></div></div>`;
+    document.getElementById('with-acc-no').value = '';
+    document.getElementById('with-amount').value = '';
+  }
+
+  function renderTransactions() {
+    const filter = document.getElementById('tx-filter-acc').value;
+    let txs = [...transactions].reverse();
+    if (filter) txs = txs.filter(t => t.accNo == filter);
+    const el = document.getElementById('transactions-table');
+    if (!txs.length) { el.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div>No transactions found.</div>'; return; }
+    el.innerHTML = '<table><thead><tr><th>Acc No</th><th>Name</th><th>Type</th><th>Amount</th><th>Date & Time</th></tr></thead><tbody>' +
+      txs.map(t => {
+        const acc = findAcc(t.accNo);
+        return `<tr><td style="font-family:'DM Mono',monospace">${t.accNo}</td><td>${acc ? acc.name : '—'}</td><td><span class="badge ${t.type.toLowerCase()}">${t.type}</span></td><td style="font-family:'DM Mono',monospace">${fmt(t.amount)}</td><td style="color:var(--muted);font-size:12px">${t.dateTime}</td></tr>`;
+      }).join('') + '</tbody></table>';
+  }
+
+  function createAccount() {
+    const no = parseInt(document.getElementById('new-acc-no').value);
+    const name = document.getElementById('new-acc-name').value.trim();
+    const bal = parseFloat(document.getElementById('new-acc-bal').value) || 0;
+    if (!no || !name) { toast('Please fill all required fields.', 'error'); return; }
+    if (findAcc(no)) { toast('Account number already exists!', 'error'); return; }
+    accounts.push({ no, name, balance: bal });
+    if (bal > 0) {
+      transactions.push({ accNo: no, type: 'Deposit', amount: bal, dateTime: new Date().toLocaleString('en-IN') });
+    }
+    save();
+    updateTotalDisplay();
+    toast('Account created successfully!');
+    document.getElementById('new-acc-no').value = '';
+    document.getElementById('new-acc-name').value = '';
+    document.getElementById('new-acc-bal').value = '0';
+  }
+
+  function openDeleteModal() {
+    const no = document.getElementById('del-acc-no').value;
+    if (!no) { toast('Enter an account number.', 'error'); return; }
+    if (!findAcc(no)) { toast('Account not found!', 'error'); return; }
+    document.getElementById('delete-modal').classList.add('open');
+  }
+
+  function closeDeleteModal() { document.getElementById('delete-modal').classList.remove('open'); }
+
+  function confirmDelete() {
+    const no = parseInt(document.getElementById('del-acc-no').value);
+    accounts = accounts.filter(a => a.no !== no);
+    transactions = transactions.filter(t => t.accNo !== no);
+    save();
+    updateTotalDisplay();
+    closeDeleteModal();
+    toast('Account deleted successfully!');
+    document.getElementById('del-acc-no').value = '';
+  }
+
+  renderDashboard();
+</script>
